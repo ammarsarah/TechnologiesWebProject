@@ -1,0 +1,13 @@
+<h1>Détails du docteur {{ doc.id }}</h1>
+
+<ul>
+  {% for appointment in liste %}
+    <li>
+      {{ appointment.appointment_date|date:"d/m/Y" }} -
+      {{ appointment.appointment_date|time:"H:i" }} :
+      {{ appointment.reason }}
+    </li>
+  {% empty %}
+    <li>Liste vide.</li>
+  {% endfor %}
+</ul>
