@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Dr {{ doc.first_name }} {{ doc.last_name }}{% endblock %}
+
+{% block content %}
+<h1>Dr {{ doc.first_name }} {{ doc.last_name }}</h1>
+<dl>
+  <dt>Spécialités</dt><dd>{{ doc.specialties.all|join:", "|default:"—" }}</dd>
+  <dt>Téléphone</dt><dd>{{ doc.phone }}</dd>
+  <dt>Numéro d'inscription</dt><dd>{{ doc.license_number }}</dd>
+</dl>
+<h2>Rendez-vous</h2>
+<ul>
+  {% for appointment in liste %}
+    <li>
+      {{ appointment.appointment_date|date:"d/m/Y H:i" }} —
+      {{ appointment.patient.first_name }} {{ appointment.patient.last_name }}:
+      {{ appointment.reason }} ({{ appointment.get_status_display }})
+    </li>
+  {% empty %}
+    <li>Aucun rendez-vous.</li>
+  {% endfor %}
+</ul>
+<a href="{% url 'listedoctors' %}">Retour à la liste</a>
+{% endblock %}

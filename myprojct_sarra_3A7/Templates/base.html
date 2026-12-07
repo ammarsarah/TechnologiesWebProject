@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Cabinet médical{% endblock %}</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172033; background: #f4f7fb; }
+    body { margin: 0; }
+    header { background: #123b62; color: #fff; padding: 1rem max(1rem, calc((100% - 1050px) / 2)); }
+    header a { color: #fff; margin-right: 1rem; text-decoration: none; }
+    main { max-width: 1050px; margin: 2rem auto; padding: 0 1rem; }
+    section, table { background: #fff; border-radius: .5rem; }
+    table { border-collapse: collapse; width: 100%; overflow: hidden; }
+    th, td { padding: .8rem; border-bottom: 1px solid #e3e9f0; text-align: left; }
+    form { margin: 1rem 0; }
+    input, select, textarea { max-width: 100%; padding: .55rem; }
+    button, .button { display: inline-block; border: 0; border-radius: .3rem; padding: .6rem .9rem; background: #1769aa; color: white; text-decoration: none; cursor: pointer; }
+    .danger { background: #b42318; }
+    .errorlist { color: #b42318; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="Navigation principale">
+      <a href="{% url 'listedoctors' %}">Médecins</a>
+      <a href="{% url 'listpatients' %}">Patients</a>
+      <a href="{% url 'appointments:list' %}">Rendez-vous</a>
+      <a href="/admin/">Administration</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

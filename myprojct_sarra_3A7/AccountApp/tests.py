@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from django.contrib.auth.models import Group
 
 from AppointmentApp.models import appointment
 from .models import doctor, patient
@@ -65,3 +66,29 @@ class DoctorViewsTests(TestCase):
         created_doctor = doctor.objects.get(username="doctor2")
         self.assertRedirects(response, reverse("listedoctors"))
         self.assertFalse(created_doctor.has_usable_password())
+
+    def test_doctor_create_form_uses_french_field_labels(self):
+        response = self.client.get(reverse("createdoctor"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Numéro de licence")
+        self.assertContains(response, "Téléphone")
+        self.assertContains(response, "Spécialités")
+
+
+class SecretaryGroupTests(TestCase):
+    def test_secretary_group_can_manage_appointments_and_view_clinic_data(self):
+        group = Group.objects.get(name="Secrétaires")
+        permissions = set(group.permissions.values_list("codename", flat=True))
+
+        self.assertTrue(
+            {
+                "add_appointment",
+                "change_appointment",
+                "view_appointment",
+                "view_doctor",
+                "view_patient",
+                "view_specialty",
+            }.issubset(permissions)
+        )
+        self.assertNotIn("delete_appointment", permissions)

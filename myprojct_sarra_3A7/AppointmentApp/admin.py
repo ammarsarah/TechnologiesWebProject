@@ -2,10 +2,10 @@ from django.contrib import admin
 from datetime import timedelta
 from django.utils import timezone
 
-from .models import appointment
+from .models import Appointment
 
 
-class AppointmentDateFilter(admin.SimpleListFilter):
+class DateRangeFilter(admin.SimpleListFilter):
     title = "Date du rendez-vous"
     parameter_name = "appointment_period"
 
@@ -32,36 +32,46 @@ class AppointmentDateFilter(admin.SimpleListFilter):
         return queryset
 
 
-@admin.action(description="Mark selected appointments as confirmed")
+class AppointmentInline(admin.StackedInline):
+    model = Appointment
+    extra = 0
+
+
+@admin.action(description="Confirmer les rendez-vous sélectionnés")
 def confirmed_appointments(modeladmin, request, queryset):
-    queryset.update(status=appointment.Status.CONFIRMED)
+    queryset.update(status=Appointment.Status.CONFIRMED)
 
 
-@admin.register(appointment)
-class AppointmentAdminPersonalized(admin.ModelAdmin):
+@admin.action(description="Annuler les rendez-vous sélectionnés")
+def canceled_appointments(modeladmin, request, queryset):
+    queryset.update(status=Appointment.Status.CANCELLED)
+
+
+@admin.register(Appointment)
+class AppointmentAdmin(admin.ModelAdmin):
     list_display = (
-        "reason",
-        "duration_minutes",
         "appointment_date",
-        "status",
-        "patient",
         "doctor",
-    )
-    list_filter = ("status", AppointmentDateFilter)
-    search_fields = (
+        "patient",
+        "duration_minutes",
         "status",
-        "reason",
-        "patient__last_name",
-        "doctor__last_name",
     )
-    actions = [confirmed_appointments]
+    list_filter = ("status", "doctor", DateRangeFilter)
+    search_fields = (
+        "patient__last_name",
+        "patient__national_id",
+        "doctor__last_name",
+        "doctor__license_number",
+    )
+    actions = [confirmed_appointments, canceled_appointments]
     list_editable = ("status", "duration_minutes")
-    list_per_page = 2
+    list_per_page = 20
+    date_hierarchy = "appointment_date"
     ordering = ("-appointment_date",)
     readonly_fields = ("created_at", "updated_at")
     fieldsets = (
-        ("Description", {"fields": ("reason", "prescription", "status")}),
-        ("Date et durée", {"fields": ("appointment_date", "duration_minutes")}),
-        ("Docteur et patient", {"fields": ("doctor", "patient")}),
-        ("Planification", {"fields": ("created_at", "updated_at")}),
+        ("Participants", {"fields": ("doctor", "patient")}),
+        ("Planification", {"fields": ("appointment_date", "duration_minutes", "status")}),
+        ("Dossier", {"fields": ("reason", "prescription")}),
+        ("Suivi", {"fields": ("created_at", "updated_at")}),
     )

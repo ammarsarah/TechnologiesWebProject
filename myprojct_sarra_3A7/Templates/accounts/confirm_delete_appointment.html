@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Supprimer le rendez-vous{% endblock %}
+
+{% block content %}
+<h1>Confirmer la suppression</h1>
+<p>Voulez-vous vraiment supprimer le rendez-vous du {{ appointment.appointment_date|date:"d/m/Y à H:i" }} ?</p>
+<form method="post">
+  {% csrf_token %}
+  <button class="danger" type="submit">Confirmer la suppression</button>
+</form>
+<a href="{% url 'mes_rdv' view.kwargs.patient_id %}">Annuler</a>
+{% endblock %}
